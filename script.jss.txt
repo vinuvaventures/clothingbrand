@@ -1,0 +1,54 @@
+const inventory = [
+    { id: 1, name: "Urban Linen Shirt", category: "Summer", price: 45, img: "https://via.placeholder.com/400x500" },
+    { id: 2, name: "Techno Parka", category: "Winter", price: 120, img: "https://via.placeholder.com/400x500" },
+    { id: 3, name: "Minimalist Chinos", category: "Summer", price: 55, img: "https://via.placeholder.com/400x500" },
+];
+
+let cart = JSON.parse(localStorage.getItem('myStoreCart')) || [];
+
+// Render Products
+function renderProducts(items) {
+    const grid = document.getElementById('productGrid');
+    grid.innerHTML = items.map(product => `
+        <div class="product-card">
+            <img src="${product.img}" alt="${product.name}">
+            <div class="product-info">
+                <h3>${product.name}</h3>
+                <p>$${product.price}</p>
+                <button class="add-btn" onclick="addToCart(${product.id})">Add to Bag</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Add to Cart with Local Storage
+function addToCart(id) {
+    const item = inventory.find(p => p.id === id);
+    cart.push(item);
+    localStorage.setItem('myStoreCart', JSON.stringify(cart));
+    updateCartUI();
+}
+
+// Update Cart Count and Drawer
+function updateCartUI() {
+    document.getElementById('cart-count').innerText = cart.length;
+    const cartItems = document.getElementById('cartItems');
+    cartItems.innerHTML = cart.map(item => `<p>${item.name} - $${item.price}</p>`).join('');
+    
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    document.getElementById('totalPrice').innerText = total;
+}
+
+function toggleCart() {
+    document.getElementById('cartDrawer').classList.toggle('open');
+}
+
+// Category Filter
+function filterItems(cat) {
+    if(cat === 'all') renderProducts(inventory);
+    else renderProducts(inventory.filter(p => p.category === cat));
+}
+
+// Initialize
+renderProducts(inventory);
+updateCartUI();
